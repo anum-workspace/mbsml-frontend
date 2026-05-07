@@ -5,4 +5,14 @@ const api = axios.create({
   withCredentials: true,
 });
 
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const data = error.response?.data;
+    const validationMessage = data?.errors?.map((item) => item.msg).join(', ');
+    const message = data?.message || data?.error || validationMessage || error.message;
+    return Promise.reject(new Error(message));
+  },
+);
+
 export default api;

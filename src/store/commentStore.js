@@ -9,12 +9,16 @@ const useCommentStore = create((set, get) => ({
   setLoading: (loading) => set({ loading }),
   setError: (error) => set({ error }),
 
-  fetchComments: async (postId, page = 1) => {
+  fetchComments: async (postSlug, page = 1) => {
     set({ loading: true });
     try {
       const { getComments } = await import('../services/commentService');
-      const { comments, pagination } = await getComments(postId, page);
-      set({ comments, pagination, loading: false });
+      const { comments, pagination } = await getComments(postSlug, page);
+      set((state) => ({
+        comments: page === 1 ? comments : [...state.comments, ...comments],
+        pagination,
+        loading: false,
+      }));
     } catch (error) {
       set({ error: error.message, loading: false });
     }
@@ -70,7 +74,6 @@ const useCommentStore = create((set, get) => ({
     try {
       const { deleteComment } = await import('../services/commentService');
       await deleteComment(commentId);
-      await get().fetchComments(get().currentPostId, get().pagination.page);
       set({ loading: false });
     } catch (error) {
       set({ error: error.message, loading: false });

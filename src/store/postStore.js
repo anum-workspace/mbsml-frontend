@@ -13,11 +13,13 @@ const usePostStore = create((set, get) => ({
   setError: (error) => set({ error }),
   clearError: () => set({ error: null }),
 
-  setFilters: (filters) =>
+  setFilters: (filters) => {
+    const { page, ...nextFilters } = filters;
     set({
-      filters: { ...get().filters, ...filters },
-      pagination: { ...get().pagination, page: 1 },
-    }),
+      filters: { ...get().filters, ...nextFilters },
+      pagination: { ...get().pagination, page: page || 1 },
+    });
+  },
 
   fetchPosts: async () => {
     set({ loading: true });

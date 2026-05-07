@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import useAuthStore from '../store/authStore';
 import ImageUpload from '../components/ImageUpload';
 import Input from '../components/Input';
@@ -8,9 +8,9 @@ import { updateProfile, changePassword } from '../services/userService';
 
 const Profile = () => {
   const { user, setUser } = useAuthStore();
-  const [name, setName] = useState('');
-  const [bio, setBio] = useState('');
-  const [avatar, setAvatar] = useState('');
+  const [name, setName] = useState(user?.name || '');
+  const [bio, setBio] = useState(user?.bio || '');
+  const [avatar, setAvatar] = useState(user?.avatar || '');
   const [loading, setLoading] = useState(false);
 
   // Password change state
@@ -18,14 +18,6 @@ const Profile = () => {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [passLoading, setPassLoading] = useState(false);
-
-  useEffect(() => {
-    if (user) {
-      setName(user.name || '');
-      setBio(user.bio || '');
-      setAvatar(user.avatar || '');
-    }
-  }, [user]);
 
   const handleAvatarUpload = (url) => {
     setAvatar(url);

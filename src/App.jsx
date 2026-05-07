@@ -37,6 +37,7 @@ const AdminContent = lazy(() => import('./pages/admin/AdminContent'));
 const AdminTutorials = lazy(() => import('./pages/admin/AdminTutorials'));
 const AdminSoftware = lazy(() => import('./pages/admin/AdminSoftware'));
 const AdminPublications = lazy(() => import('./pages/admin/AdminPublications'));
+const AdminPeople = lazy(() => import('./pages/admin/AdminPeople'));
 const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'));
 
 function App() {
@@ -63,7 +64,6 @@ function App() {
             <Routes>
               <Route path='/' element={<Home />} />
               <Route path='/posts' element={<PostsList />} />
-              <Route path='/posts/:slug' element={<PostDetail />} />
               <Route
                 path='/posts/new'
                 element={
@@ -80,6 +80,7 @@ function App() {
                   </ProtectedRoute>
                 }
               />
+              <Route path='/posts/:slug' element={<PostDetail />} />
               <Route path='/research' element={<Research />} />
               <Route path='/people' element={<People />} />
               <Route path='/publications' element={<Publications />} />
@@ -123,6 +124,7 @@ function App() {
                 <Route path='tutorials' element={<AdminTutorials />} />
                 <Route path='software' element={<AdminSoftware />} />
                 <Route path='publications' element={<AdminPublications />} />
+                <Route path='people' element={<AdminPeople />} />
                 <Route path='settings' element={<AdminSettings />} />
               </Route>
             </Routes>

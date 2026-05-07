@@ -19,6 +19,11 @@ const LikeButton = ({
       toast.error('Please login to like');
       return;
     }
+    if (!targetId) {
+      toast.error(`Missing ${targetType} id`);
+      return;
+    }
+
     setLoading(true);
     // Optimistic update
     const newLiked = !liked;
@@ -26,13 +31,16 @@ const LikeButton = ({
     setLiked(newLiked);
     setLikes(newLikes);
     try {
-      let service;
       if (targetType === 'post') {
         const { likePost } = await import('../services/postService');
-        await likePost(targetId);
+        const result = await likePost(targetId);
+        if (result?.likesCount !== undefined) setLikes(result.likesCount);
+        if (result?.liked !== undefined) setLiked(result.liked);
       } else {
         const { likeComment } = await import('../services/commentService');
-        await likeComment(targetId);
+        const result = await likeComment(targetId);
+        if (result?.likesCount !== undefined) setLikes(result.likesCount);
+        if (result?.liked !== undefined) setLiked(result.liked);
       }
       if (onLike) onLike(newLiked, newLikes);
     } catch (error) {

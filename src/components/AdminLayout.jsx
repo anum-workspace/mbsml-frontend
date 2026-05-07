@@ -58,6 +58,11 @@ const AdminLayout = () => {
             Publications
           </Link>
           <Link
+            to='/admin/people'
+            className='block px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700'>
+            People
+          </Link>
+          <Link
             to='/admin/settings'
             className='block px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700'>
             Settings

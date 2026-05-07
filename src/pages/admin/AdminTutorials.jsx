@@ -19,7 +19,7 @@ const AdminTutorials = () => {
 
   useEffect(() => {
     fetchTutorials();
-  }, []);
+  }, [fetchTutorials]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

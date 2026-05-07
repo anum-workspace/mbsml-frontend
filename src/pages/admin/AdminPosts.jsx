@@ -8,7 +8,7 @@ const AdminPosts = () => {
 
   useEffect(() => {
     fetchAllPosts();
-  }, []);
+  }, [fetchAllPosts]);
 
   if (allPostsLoading) return <Spinner />;
 

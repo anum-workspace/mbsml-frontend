@@ -15,16 +15,26 @@ const SearchBar = () => {
 
   useEffect(() => {
     if (debouncedQuery.length < 2) {
-      setResults({ posts: [], tutorials: [] });
       return;
     }
+    let active = true;
     const fetchResults = async () => {
       setLoading(true);
-      const data = await searchAll(debouncedQuery);
-      setResults(data);
-      setLoading(false);
+      try {
+        const data = await searchAll(debouncedQuery);
+        if (active) {
+          setResults(data);
+          setShowDropdown(true);
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
     };
     fetchResults();
+
+    return () => {
+      active = false;
+    };
   }, [debouncedQuery]);
 
   useEffect(() => {
@@ -70,7 +80,7 @@ const SearchBar = () => {
           ) : (
             <>
               {/* Posts results */}
-              {results.posts.length > 0 && (
+              {debouncedQuery.length >= 2 && results.posts.length > 0 && (
                 <div className='p-2'>
                   <div className='text-xs font-semibold text-gray-500 px-2 py-1'>Posts</div>
                   {results.posts.map((post) => (
@@ -86,7 +96,7 @@ const SearchBar = () => {
                 </div>
               )}
               {/* Tutorials results */}
-              {results.tutorials.length > 0 && (
+              {debouncedQuery.length >= 2 && results.tutorials.length > 0 && (
                 <div className='p-2 border-t'>
                   <div className='text-xs font-semibold text-gray-500 px-2 py-1'>Tutorials</div>
                   {results.tutorials.map((tutorial) => (
@@ -105,7 +115,7 @@ const SearchBar = () => {
                   ))}
                 </div>
               )}
-              {results.posts.length === 0 && results.tutorials.length === 0 && (
+              {debouncedQuery.length >= 2 && results.posts.length === 0 && results.tutorials.length === 0 && (
                 <div className='p-4 text-center text-gray-500'>No results found</div>
               )}
             </>

@@ -15,7 +15,7 @@ const PostsList = () => {
 
   useEffect(() => {
     fetchPosts();
-  }, [filters, pagination.page]);
+  }, [fetchPosts, filters, pagination.page]);
 
   const handleSearch = (e) => {
     e.preventDefault();

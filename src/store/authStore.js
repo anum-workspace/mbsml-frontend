@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware';
 
 const useAuthStore = create(
   persist(
-    (set, get) => ({
+    (set) => ({
       user: null,
       isAuthenticated: false,
       isLoading: false,
@@ -12,13 +12,19 @@ const useAuthStore = create(
       setLoading: (loading) => set({ isLoading: loading }),
       setError: (error) => set({ error }),
       clearError: () => set({ error: null }),
+      setUser: (user) =>
+        set({
+          user,
+          isAuthenticated: Boolean(user),
+        }),
 
       login: async (email, password) => {
         set({ isLoading: true, error: null });
         try {
           // Call API – replace with real authService
           const { login } = await import('../services/authService');
-          const user = await login(email, password);
+          const result = await login(email, password);
+          const user = result.user || result;
           set({ user, isAuthenticated: true, isLoading: false });
           return user;
         } catch (error) {

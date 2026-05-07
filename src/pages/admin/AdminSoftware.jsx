@@ -19,7 +19,7 @@ const AdminSoftware = () => {
 
   useEffect(() => {
     fetchSoftware();
-  }, []);
+  }, [fetchSoftware]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

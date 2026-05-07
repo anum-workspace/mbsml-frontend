@@ -6,15 +6,12 @@ import Spinner from '../../components/Spinner';
 
 const AdminSettings = () => {
   const { settings, settingsLoading, fetchSettings, updateSettings } = useAdminStore();
-  const [form, setForm] = useState({});
+  const [draft, setDraft] = useState({});
+  const form = { ...(settings || {}), ...draft };
 
   useEffect(() => {
     fetchSettings();
-  }, []);
-
-  useEffect(() => {
-    if (settings) setForm(settings);
-  }, [settings]);
+  }, [fetchSettings]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -31,27 +28,27 @@ const AdminSettings = () => {
         <Input
           label='Site Name'
           value={form.siteName || ''}
-          onChange={(e) => setForm({ ...form, siteName: e.target.value })}
+          onChange={(e) => setDraft((prev) => ({ ...prev, siteName: e.target.value }))}
         />
         <Input
           label='Contact Email'
           value={form.contactEmail || ''}
-          onChange={(e) => setForm({ ...form, contactEmail: e.target.value })}
+          onChange={(e) => setDraft((prev) => ({ ...prev, contactEmail: e.target.value }))}
         />
         <Input
           label='Twitter URL'
           value={form.twitter || ''}
-          onChange={(e) => setForm({ ...form, twitter: e.target.value })}
+          onChange={(e) => setDraft((prev) => ({ ...prev, twitter: e.target.value }))}
         />
         <Input
           label='GitHub URL'
           value={form.github || ''}
-          onChange={(e) => setForm({ ...form, github: e.target.value })}
+          onChange={(e) => setDraft((prev) => ({ ...prev, github: e.target.value }))}
         />
         <Input
           label='Footer Text'
           value={form.footerText || ''}
-          onChange={(e) => setForm({ ...form, footerText: e.target.value })}
+          onChange={(e) => setDraft((prev) => ({ ...prev, footerText: e.target.value }))}
         />
         <Button type='submit'>Save Settings</Button>
       </form>

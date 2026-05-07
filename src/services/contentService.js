@@ -1,3 +1,5 @@
+import api from './api';
+
 const mockContent = {
   home: '# Welcome to MBSML Lab\n\nWe study **molecular biophysics** and **soft matter**.\n\n## Latest Updates\n\n- Check our new posts!\n- Watch tutorials.',
   research:
@@ -8,10 +10,10 @@ const mockContent = {
 };
 
 export const getPageContent = async (pageKey) => {
-  // Simulate API call
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve({ content: mockContent[pageKey] || '# Content coming soon' });
-    }, 100);
-  });
+  try {
+    const response = await api.get(`/content/${pageKey}`);
+    return response.data;
+  } catch {
+    return { content: mockContent[pageKey] || '# Content coming soon' };
+  }
 };

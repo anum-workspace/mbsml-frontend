@@ -13,12 +13,15 @@ import CommentSection from '../components/CommentSection';
 const PostDetail = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const { currentPost, loading, fetchPostBySlug, deletePost, clearCurrentPost } = usePostStore();
+  const { currentPost, loading, error, fetchPostBySlug, deletePost, clearCurrentPost } =
+    usePostStore();
   const { user, isAuthenticated } = useAuthStore();
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
-    fetchPostBySlug(slug);
+    fetchPostBySlug(slug).catch((err) => {
+      toast.error(err.message || 'Unable to load post');
+    });
     return () => clearCurrentPost();
   }, [slug, fetchPostBySlug, clearCurrentPost]);
 
@@ -26,7 +29,7 @@ const PostDetail = () => {
     if (!window.confirm('Are you sure you want to delete this post?')) return;
     setDeleting(true);
     try {
-      await deletePost(currentPost.id);
+      await deletePost(currentPost.id || currentPost._id);
       toast.success('Post deleted');
       navigate('/posts');
     } catch (err) {
@@ -40,7 +43,19 @@ const PostDetail = () => {
     isAuthenticated && (user?.role === 'admin' || user?.id === currentPost?.author?.id);
 
   if (loading) return <Spinner />;
-  if (!currentPost) return <div className='text-center py-10'>Post not found</div>;
+  if (!currentPost) {
+    return (
+      <div className='container mx-auto px-4 py-10 text-center'>
+        <p className='text-lg font-medium'>Post not found</p>
+        {error && <p className='text-sm text-gray-500 mt-2'>{error}</p>}
+        <Link to='/posts' className='text-blue-600 inline-block mt-4'>
+          Back to posts
+        </Link>
+      </div>
+    );
+  }
+
+  const postId = currentPost.id || currentPost._id;
 
   return (
     <div className='container mx-auto px-4 py-8 max-w-4xl'>
@@ -85,7 +100,7 @@ const PostDetail = () => {
         <MarkdownRenderer content={currentPost.content} />
         <div className='flex items-center gap-4 my-6 border-t pt-4'>
           <LikeButton
-            targetId={currentPost.id}
+            targetId={postId}
             targetType='post'
             initialLikes={currentPost.likesCount}
             initialLiked={currentPost.isLiked}

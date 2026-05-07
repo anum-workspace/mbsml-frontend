@@ -41,6 +41,7 @@ const CommentSection = ({ postSlug }) => {
   };
 
   const handleDelete = async (commentId) => {
+    if (!commentId) return;
     await deleteComment(commentId);
     fetchComments(postSlug, 1);
   };
@@ -56,7 +57,9 @@ const CommentSection = ({ postSlug }) => {
           <p className='text-gray-500 text-center'>No comments yet. Be the first!</p>
         ) : (
           comments.map((comment, index) => (
-            <div key={comment.id} ref={index === comments.length - 1 ? lastCommentRef : null}>
+            <div
+              key={comment.id || comment._id}
+              ref={index === comments.length - 1 ? lastCommentRef : null}>
               <CommentItem
                 comment={comment}
                 postSlug={postSlug}

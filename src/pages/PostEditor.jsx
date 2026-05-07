@@ -9,9 +9,9 @@ import ImageUpload from '../components/ImageUpload';
 import toast from 'react-hot-toast';
 
 const PostEditor = () => {
-  const { id } = useParams(); // if id exists, edit mode
+  const { slug } = useParams();
   const navigate = useNavigate();
-  const { currentPost, fetchPostBySlug, createPost, updatePost, clearCurrentPost } = usePostStore();
+  const { fetchPostBySlug, createPost, updatePost, clearCurrentPost } = usePostStore();
   const { isAuthenticated } = useAuthStore();
 
   const [title, setTitle] = useState('');
@@ -19,7 +19,7 @@ const PostEditor = () => {
   const [tags, setTags] = useState('');
   const [status, setStatus] = useState('draft');
   const [loading, setLoading] = useState(false);
-
+  const [editingPostId, setEditingPostId] = useState(null);
   const [featuredImage, setFeaturedImage] = useState('');
 
   useEffect(() => {
@@ -27,23 +27,22 @@ const PostEditor = () => {
       navigate('/login');
       return;
     }
-    if (id) {
-      // Load existing post (fetch by id, not slug; we'll use slug from param)
-      // For simplicity, we assume id is passed as slug for edit? Better: use slug.
-      // Adapt: we can use fetchPostBySlug, but id might be slug. Let's assume slug.
-      fetchPostBySlug(id)
+    if (slug) {
+      fetchPostBySlug(slug)
         .then((post) => {
           if (post) {
+            setEditingPostId(post.id || post._id);
             setTitle(post.title);
             setContent(post.content);
             setTags(post.tags.join(', '));
             setStatus(post.status);
+            setFeaturedImage(post.featuredImage || '');
           }
         })
         .catch(() => toast.error('Post not found'));
     }
     return () => clearCurrentPost();
-  }, [id, isAuthenticated, navigate, fetchPostBySlug, clearCurrentPost]);
+  }, [slug, isAuthenticated, navigate, fetchPostBySlug, clearCurrentPost]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -60,10 +59,11 @@ const PostEditor = () => {
         .map((t) => t.trim())
         .filter((t) => t),
       status,
+      featuredImage,
     };
     try {
-      if (id) {
-        await updatePost(id, postData);
+      if (editingPostId) {
+        await updatePost(editingPostId, postData);
         toast.success('Post updated');
       } else {
         await createPost(postData);
@@ -79,7 +79,7 @@ const PostEditor = () => {
 
   return (
     <div className='container mx-auto px-4 py-8 max-w-4xl'>
-      <h1 className='text-3xl font-bold mb-6'>{id ? 'Edit Post' : 'Create New Post'}</h1>
+      <h1 className='text-3xl font-bold mb-6'>{slug ? 'Edit Post' : 'Create New Post'}</h1>
       <form onSubmit={handleSubmit} className='space-y-4'>
         <Input
           label='Title'
@@ -120,7 +120,7 @@ const PostEditor = () => {
         </div>
         <div className='flex gap-3'>
           <Button type='submit' disabled={loading}>
-            {loading ? 'Saving...' : id ? 'Update' : 'Publish'}
+            {loading ? 'Saving...' : slug ? 'Update' : 'Publish'}
           </Button>
           <Button variant='secondary' onClick={() => navigate('/posts')}>
             Cancel

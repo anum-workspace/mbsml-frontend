@@ -116,6 +116,21 @@ let mockPublications = [
   },
 ];
 
+let mockPeople = [
+  {
+    id: 'person1',
+    name: 'Dr. Jane Smith',
+    role: 'Principal Investigator',
+    bio: 'Biophysicist interested in membrane proteins.',
+    email: 'jane@lab.org',
+    avatar: '',
+    github: '',
+    website: '',
+    order: 1,
+    isActive: true,
+  },
+];
+
 let mockSettings = {
   siteName: 'MBSML Lab',
   contactEmail: 'admin@mbsml.org',
@@ -207,7 +222,7 @@ export const getStaticContent = async (pageKey) => {
     return mockStaticContent[pageKey] || '';
   } else {
     const res = await api.get(`/admin/content/${pageKey}`);
-    return res.data;
+    return res.data.content || '';
   }
 };
 
@@ -319,6 +334,40 @@ export const deletePublication = async (id) => {
     mockPublications = mockPublications.filter((p) => p.id !== id);
   } else {
     await api.delete(`/admin/publications/${id}`);
+  }
+};
+
+export const getPeopleAdmin = async () => {
+  if (USE_MOCK) {
+    await delay();
+    return mockPeople;
+  } else {
+    const res = await api.get('/admin/people');
+    return res.data;
+  }
+};
+
+export const savePerson = async (person) => {
+  if (USE_MOCK) {
+    await delay();
+    if (person.id) {
+      mockPeople = mockPeople.map((item) => (item.id === person.id ? person : item));
+    } else {
+      person.id = String(Date.now());
+      mockPeople.push(person);
+    }
+  } else {
+    if (person.id) await api.put(`/admin/people/${person.id}`, person);
+    else await api.post('/admin/people', person);
+  }
+};
+
+export const deletePerson = async (id) => {
+  if (USE_MOCK) {
+    await delay();
+    mockPeople = mockPeople.filter((person) => person.id !== id);
+  } else {
+    await api.delete(`/admin/people/${id}`);
   }
 };
 

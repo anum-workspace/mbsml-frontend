@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import Button from './Button';
 import { uploadFile } from '../services/uploadService';
 import toast from 'react-hot-toast';
 
@@ -32,10 +31,11 @@ const ImageUpload = ({
 
   return (
     <div className={className}>
-      <label className='cursor-pointer'>
-        <Button variant='secondary' disabled={uploading}>
+      <label
+        className={`inline-flex cursor-pointer px-4 py-2 rounded-md font-medium transition-colors bg-gray-200 text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600 ${
+          uploading ? 'opacity-60 pointer-events-none' : ''
+        }`}>
           {uploading ? 'Uploading...' : buttonText}
-        </Button>
         <input type='file' accept='image/*' onChange={handleFileChange} className='hidden' />
       </label>
     </div>

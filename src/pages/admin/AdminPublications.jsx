@@ -20,7 +20,7 @@ const AdminPublications = () => {
 
   useEffect(() => {
     fetchPublications();
-  }, []);
+  }, [fetchPublications]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

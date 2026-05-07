@@ -8,17 +8,15 @@ const pages = ['home', 'research', 'about', 'resources'];
 
 const AdminContent = () => {
   const [selectedPage, setSelectedPage] = useState('home');
-  const [content, setContent] = useState('');
+  const [drafts, setDrafts] = useState({});
   const { staticContent, contentLoading, fetchStaticContent, updateStaticContent } =
     useAdminStore();
 
   useEffect(() => {
     fetchStaticContent(selectedPage);
-  }, [selectedPage]);
+  }, [fetchStaticContent, selectedPage]);
 
-  useEffect(() => {
-    setContent(staticContent[selectedPage] || '');
-  }, [staticContent, selectedPage]);
+  const content = drafts[selectedPage] ?? staticContent[selectedPage] ?? '';
 
   const handleSave = async () => {
     await updateStaticContent(selectedPage, content);
@@ -43,7 +41,11 @@ const AdminContent = () => {
           ))}
         </select>
       </div>
-      <MarkdownEditor initialContent={content} onChange={setContent} />
+      <MarkdownEditor
+        key={selectedPage}
+        initialContent={content}
+        onChange={(value) => setDrafts((prev) => ({ ...prev, [selectedPage]: value }))}
+      />
       <div className='mt-4'>
         <Button onClick={handleSave}>Save Changes</Button>
       </div>

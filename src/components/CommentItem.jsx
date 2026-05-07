@@ -8,6 +8,7 @@ const CommentItem = ({ comment, postSlug, onCommentAdded, onDelete }) => {
   const { user } = useAuthStore();
   const isAuthor = user?.id === comment.author?.id;
   const isAdmin = user?.role === 'admin';
+  const commentId = comment.id || comment._id;
 
   const handleReply = () => {
     setShowReplyForm(!showReplyForm);
@@ -15,7 +16,7 @@ const CommentItem = ({ comment, postSlug, onCommentAdded, onDelete }) => {
 
   const handleDelete = () => {
     if (window.confirm('Delete this comment?')) {
-      onDelete(comment.id);
+      onDelete(commentId);
     }
   };
 
@@ -31,7 +32,7 @@ const CommentItem = ({ comment, postSlug, onCommentAdded, onDelete }) => {
         <p className='mt-1'>{comment.content}</p>
         <div className='flex items-center gap-4 mt-2'>
           <LikeButton
-            targetId={comment.id}
+            targetId={commentId}
             targetType='comment'
             initialLikes={comment.likesCount}
             initialLiked={comment.isLiked}
@@ -50,7 +51,7 @@ const CommentItem = ({ comment, postSlug, onCommentAdded, onDelete }) => {
         <div className='ml-6 mt-2'>
           <CommentForm
             postSlug={postSlug}
-            parentId={comment.id}
+            parentId={commentId}
             onCommentAdded={() => {
               setShowReplyForm(false);
               onCommentAdded();
@@ -63,7 +64,7 @@ const CommentItem = ({ comment, postSlug, onCommentAdded, onDelete }) => {
         <div className='ml-6 mt-2 space-y-3'>
           {comment.replies.map((reply) => (
             <CommentItem
-              key={reply.id}
+              key={reply.id || reply._id}
               comment={reply}
               postSlug={postSlug}
               onCommentAdded={onCommentAdded}

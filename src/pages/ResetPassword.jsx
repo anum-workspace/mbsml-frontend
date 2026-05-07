@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import useAuthStore from '../store/authStore';
 import Button from '../components/Button';
 import Input from '../components/Input';

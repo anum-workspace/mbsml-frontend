@@ -7,7 +7,7 @@ const AdminComments = () => {
 
   useEffect(() => {
     fetchAllComments();
-  }, []);
+  }, [fetchAllComments]);
 
   if (allCommentsLoading) return <Spinner />;
 

@@ -7,7 +7,7 @@ const AdminUsers = () => {
 
   useEffect(() => {
     fetchUsers();
-  }, []);
+  }, [fetchUsers]);
 
   if (usersLoading) return <Spinner />;
 

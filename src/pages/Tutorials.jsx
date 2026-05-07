@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import TutorialCard from '../components/TutorialCard';
 import VideoModal from '../components/VideoModal';
 import Spinner from '../components/Spinner';
@@ -6,27 +6,30 @@ import { getTutorials } from '../services/tutorialService';
 
 const Tutorials = () => {
   const [tutorials, setTutorials] = useState([]);
-  const [filtered, setFiltered] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [selectedPlaylist, setSelectedPlaylist] = useState('');
   const [playlists, setPlaylists] = useState([]);
   const [selectedTutorial, setSelectedTutorial] = useState(null);
 
-  useEffect(() => {
-    loadTutorials();
-  }, []);
-
-  const loadTutorials = async () => {
+  const loadTutorials = useCallback(async () => {
     setLoading(true);
     const data = await getTutorials();
     setTutorials(data);
     const uniquePlaylists = [...new Set(data.map((t) => t.playlist).filter(Boolean))];
     setPlaylists(uniquePlaylists);
     setLoading(false);
-  };
+  }, []);
 
   useEffect(() => {
+    const timer = window.setTimeout(() => {
+      loadTutorials();
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+  }, [loadTutorials]);
+
+  const filtered = useMemo(() => {
     let result = tutorials;
     if (search) {
       const lower = search.toLowerCase();
@@ -37,7 +40,7 @@ const Tutorials = () => {
     if (selectedPlaylist) {
       result = result.filter((t) => t.playlist === selectedPlaylist);
     }
-    setFiltered(result);
+    return result;
   }, [search, selectedPlaylist, tutorials]);
 
   const handleVideoClick = (tutorial) => {

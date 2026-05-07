@@ -220,6 +220,40 @@ const useAdminStore = create((set, get) => ({
     }
   },
 
+  // People
+  people: [],
+  peopleLoading: false,
+  fetchPeople: async () => {
+    set({ peopleLoading: true });
+    try {
+      const { getPeopleAdmin } = await import('../services/adminService');
+      const people = await getPeopleAdmin();
+      set({ people, peopleLoading: false });
+    } catch (error) {
+      console.error(error);
+      set({ peopleLoading: false });
+    }
+  },
+  savePerson: async (person) => {
+    try {
+      const { savePerson } = await import('../services/adminService');
+      await savePerson(person);
+      await get().fetchPeople();
+    } catch (error) {
+      console.error(error);
+    }
+  },
+  deletePerson: async (id) => {
+    if (!confirm('Delete this team member?')) return;
+    try {
+      const { deletePerson } = await import('../services/adminService');
+      await deletePerson(id);
+      await get().fetchPeople();
+    } catch (error) {
+      console.error(error);
+    }
+  },
+
   // Settings
   settings: {},
   settingsLoading: false,
